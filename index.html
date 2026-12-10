@@ -1141,8 +1141,26 @@
       }
 
       /* ----------------------------------------------------------------------
-         Thu nhỏ avatar về 96x96 px (crop vuông chính giữa) & nén WebP/JPEG nhẹ
+         Thu nhỏ & nén avatar tự động để luôn vừa gọn trong mã QR mức M
          ---------------------------------------------------------------------- */
+      function compactAvatarToken(dataUrl) {
+        if (dataUrl.startsWith("data:image/webp;base64,")) {
+          return "w:" + dataUrl.slice("data:image/webp;base64,".length);
+        }
+        if (dataUrl.startsWith("data:image/jpeg;base64,")) {
+          return "j:" + dataUrl.slice("data:image/jpeg;base64,".length);
+        }
+        return dataUrl;
+      }
+
+      function expandAvatarUrl(val) {
+        if (typeof val !== "string") return "";
+        if (val.startsWith("w:")) return "data:image/webp;base64," + val.slice(2);
+        if (val.startsWith("j:")) return "data:image/jpeg;base64," + val.slice(2);
+        if (/^data:image\/(webp|jpeg|png);base64,/.test(val)) return val;
+        return "";
+      }
+
       function compressAvatarFile(file) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -1151,29 +1169,41 @@
             const img = new Image();
             img.onerror = () => reject(new Error("Định dạng ảnh không được hỗ trợ."));
             img.onload = () => {
-              const size = 96;
               const canvas = document.createElement("canvas");
-              canvas.width = size;
-              canvas.height = size;
               const ctx = canvas.getContext("2d");
-
-              // Crop vuông từ tâm ảnh gốc để không bị méo tỉ lệ
               const side = Math.min(img.width, img.height);
               const sx = (img.width - side) / 2;
               const sy = (img.height - side) / 2;
-              ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
 
-              // Chọn định dạng nhẹ hơn giữa WebP và JPEG ở chất lượng thấp
-              const qualities = [0.46, 0.34, 0.24];
-              let best = "";
-              for (const q of qualities) {
+              // Giảm dần độ phân giải/chất lượng cho đến khi mã QR vẫn quét được (~<= 860 ký tự token)
+              const steps = [
+                [96, 0.45], [96, 0.30], [96, 0.18],
+                [80, 0.26], [80, 0.15],
+                [64, 0.26], [64, 0.15],
+                [56, 0.16], [48, 0.12]
+              ];
+
+              let bestDataUrl = "";
+              let bestTokenLen = Infinity;
+
+              for (const [size, q] of steps) {
+                canvas.width = size;
+                canvas.height = size;
+                ctx.clearRect(0, 0, size, size);
+                ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+
                 const webp = canvas.toDataURL("image/webp", q);
                 const jpeg = canvas.toDataURL("image/jpeg", q);
                 const candidate = webp.startsWith("data:image/webp") && webp.length < jpeg.length ? webp : jpeg;
-                best = candidate;
-                if (candidate.length <= 1350) break;
+                const tokenLen = compactAvatarToken(candidate).length;
+
+                if (tokenLen < bestTokenLen) {
+                  bestTokenLen = tokenLen;
+                  bestDataUrl = candidate;
+                }
+                if (tokenLen <= 860) break;
               }
-              resolve(best);
+              resolve(bestDataUrl);
             };
             img.src = reader.result;
           };
@@ -1190,7 +1220,7 @@
         if (name) data.n = name;
 
         if (includeAvatar && avatarDataUrl && !omitAvatarToggle.checked) {
-          data.a = avatarDataUrl;
+          data.a = compactAvatarToken(avatarDataUrl);
         }
 
         for (const input of socialInputs) {
@@ -1338,8 +1368,9 @@
         viewAvatarInitials.textContent = getInitials(displayName);
         document.title = data.n ? `${data.n} — Danh Thiếp QR` : "Danh Thiếp QR Cá Nhân";
 
-        if (data.a && /^data:image\/(webp|jpeg|png);base64,/.test(data.a)) {
-          viewAvatarImg.src = data.a;
+        const expandedAvatar = expandAvatarUrl(data.a);
+        if (expandedAvatar) {
+          viewAvatarImg.src = expandedAvatar;
           viewAvatarImg.hidden = false;
           viewAvatarInitials.hidden = true;
         } else {
