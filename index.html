@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Danh Thiếp QR Cá Nhân</title>
+
+  <!-- Font hiện đại hỗ trợ tiếng Việt đẹp, có system font fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Thư viện tạo mã QR (cdnjs, ghim cố định phiên bản 1.4.4) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
+
+  <style>
+    /* ==========================================================================
+       CSS VARIABLES - Dễ dàng tùy chỉnh bảng màu (Light & Dark Mode tự động)
+       ========================================================================== */
+    :root {
+      --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+      /* Nền & Glassmorphism (Light Mode) */
+      --bg-base: #eef2ff;
+      --bg-orb-1: rgba(99, 102, 241, 0.34);
+      --bg-orb-2: rgba(236, 72, 153, 0.28);
+      --bg-orb-3: rgba(34, 211, 238, 0.32);
+
+      --card-bg: rgba(255, 255, 255, 0.68);
+      --card-border: rgba(255, 255, 255, 0.85);
+      --card-highlight: rgba(255, 255, 255, 0.95);
+      --card-shadow: 0 24px 60px -15px rgba(49, 46, 129, 0.22), 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+
+      --surface-input: rgba(255, 255, 255, 0.72);
+      --surface-input-focus: rgba(255, 255, 255, 0.96);
+      --surface-subtle: rgba(99, 102, 241, 0.07);
+      --border-subtle: rgba(99, 102, 241, 0.16);
+
+      /* Chữ */
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      /* Accent & Holographic Gradient */
+      --accent-1: #6366f1;
+      --accent-2: #a855f7;
+      --accent-3: #06b6d4;
+      --accent-pink: #ec4899;
+      --grad-holo: linear-gradient(135deg, var(--accent-1), var(--accent-2), var(--accent-pink), var(--accent-3));
+      --grad-btn: linear-gradient(135deg, #4f46e5 0%, #9333ea 55%, #ec4899 100%);
+
+      /* Trạng thái */
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --success-text: #047857;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(245, 158, 11, 0.42);
+      --warn-text: #b45309;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-text: #b91c1c;
+
+      /* Kích thước & Bo góc */
+      --radius-card: 30px;
+      --radius-input: 16px;
+      --radius-btn: 18px;
+      --transition-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-base: #070b19;
+        --bg-orb-1: rgba(99, 102, 241, 0.32);
+        --bg-orb-2: rgba(236, 72, 153, 0.24);
+        --bg-orb-3: rgba(6, 182, 212, 0.26);
+
+        --card-bg: rgba(15, 23, 42, 0.64);
+        --card-border: rgba(255, 255, 255, 0.14);
+        --card-highlight: rgba(255, 255, 255, 0.22);
+        --card-shadow: 0 28px 70px -15px rgba(0, 0, 0, 0.7), 0 0 40px -12px rgba(139, 92, 246, 0.25);
+
+        --surface-input: rgba(30, 41, 59, 0.65);
+        --surface-input-focus: rgba(30, 41, 59, 0.92);
+        --surface-subtle: rgba(148, 163, 184, 0.08);
+        --border-subtle: rgba(255, 255, 255, 0.11);
+
+        --text-primary: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+
+        --success-bg: rgba(16, 185, 129, 0.16);
+        --success-text: #34d399;
+        --warn-bg: rgba(245, 158, 11, 0.16);
+        --warn-border: rgba(251, 191, 36, 0.38);
+        --warn-text: #fbbf24;
+        --danger-bg: rgba(239, 68, 68, 0.18);
+        --danger-text: #fca5a5;
+      }
+    }
+
+    /* ==========================================================================
+       RESET & NỀN AURORA 4D HUYỀN ẢO
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background: var(--bg-base);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
+      overflow-x: hidden;
+      position: relative;
+      perspective: 1200px;
+    }
+
+    /* Các khối ánh sáng aurora chuyển động chậm tạo chiều sâu 4D */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .aurora-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: 0.9;
+      will-change: transform;
+      animation: orbFloat 16s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 68vw;
+      height: 68vw;
+      max-width: 460px;
+      max-height: 460px;
+      background: var(--bg-orb-1);
+      top: -12%;
+      left: -14%;
+      animation-duration: 15s;
+    }
+
+    .orb-2 {
+      width: 64vw;
+      height: 64vw;
+      max-width: 440px;
+      max-height: 440px;
+      background: var(--bg-orb-2);
+      bottom: -14%;
+      right: -12%;
+      animation-duration: 19s;
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      width: 52vw;
+      height: 52vw;
+      max-width: 360px;
+      max-height: 360px;
+      background: var(--bg-orb-3);
+      top: 38%;
+      left: 52%;
+      transform: translate(-50%, -50%);
+      animation-duration: 22s;
+      animation-delay: -9s;
+    }
+
+    @keyframes orbFloat {
+      0%   { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+      50%  { transform: translate3d(24px, -28px, 0) scale(1.09) rotate(8deg); }
+      100% { transform: translate3d(-20px, 22px, 0) scale(0.95) rotate(-6deg); }
+    }
+
+    /* ==========================================================================
+       MAIN GLASSMORPHISM 3D CARD
+       ========================================================================== */
+    .stage {
+      width: 100%;
+      max-width: 440px;
+      perspective: 1400px;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      background: var(--card-bg);
+      backdrop-filter: blur(26px) saturate(165%);
+      -webkit-backdrop-filter: blur(26px) saturate(165%);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      padding: 28px 20px 26px;
+      transform-style: preserve-3d;
+      transition: transform 0.55s var(--transition-fluid), box-shadow 0.55s var(--transition-fluid);
+      animation: cardEnter 0.75s var(--transition-fluid) both;
+      overflow: hidden;
+    }
+
+    /* Viền sáng phản quang 3D phía trên card */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(145deg, var(--card-highlight), transparent 45%, rgba(168, 85, 247, 0.25));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Hiệu ứng lật/biến hình mượt khi chuyển giữa 2 chế độ */
+    .card.is-switching {
+      transform: rotateY(14deg) rotateX(4deg) scale(0.96);
+      opacity: 0.35;
+    }
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(22px) rotateX(8deg) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) rotateX(0) scale(1);
+      }
+    }
+
+    .mode-panel {
+      animation: panelFade 0.5s var(--transition-fluid) both;
+    }
+
+    .mode-panel[hidden] {
+      display: none !important;
+    }
+
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ==========================================================================
+       AVATAR TRÒN VỚI VIỀN GRADIENT & GLOW HUYỀN ẢO
+       ========================================================================== */
+    .avatar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .avatar-ring {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      padding: 4px;
+      background: var(--grad-holo);
+      background-size: 220% 220%;
+      animation: holoShift 6s ease infinite;
+      box-shadow: 0 12px 32px -6px rgba(99, 102, 241, 0.48), 0 0 28px rgba(236, 72, 153, 0.28);
+      transition: transform 0.4s var(--transition-fluid), box-shadow 0.4s var(--transition-fluid);
+    }
+
+    .avatar-ring.clickable {
+      cursor: pointer;
+    }
+
+    .avatar-ring.clickable:hover,
+    .avatar-ring.clickable:focus-visible {
+      transform: translateY(-3px) scale(1.045);
+      box-shadow: 0 18px 40px -6px rgba(99, 102, 241, 0.62), 0 0 36px rgba(236, 72, 153, 0.42);
+      outline: none;
+    }
+
+    .avatar-ring.clickable:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes holoShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .avatar-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: linear-gradient(135deg, #312e81, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-initials {
+      color: #ffffff;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      user-select: none;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    .avatar-badge {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--grad-btn);
+      color: #fff;
+      border: 2.5px solid var(--card-highlight);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+      pointer-events: none;
+    }
+
+    .avatar-hint {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-clear-avatar {
+      background: transparent;
+      border: none;
+      color: var(--accent-pink);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+
+    .btn-clear-avatar:hover {
+      background: rgba(236, 72, 153, 0.12);
+    }
+
+    /* ==========================================================================
+       TÊN HIỂN THỊ (CHỈNH SỬA & XEM)
+       ========================================================================== */
+    .name-input-wrap {
+      margin-bottom: 20px;
+    }
+
+    .name-input {
+      width: 100%;
+      background: var(--surface-input);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-input);
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text-primary);
+      transition: all 0.3s var(--transition-fluid);
+      outline: none;
+    }
+
+    .name-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .name-input:focus {
+      background: var(--surface-input-focus);
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .profile-name {
+      margin: 0 0 22px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      word-break: break-word;
+      background: linear-gradient(135deg, var(--text-primary) 30%, var(--accent-1) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ==========================================================================
+       DANH SÁCH Ô NHẬP MẠNG XÃ HỘI (EDIT MODE)
+       ========================================================================== */
+    .fields-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 18px;
+    }
+
+    .field-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-input);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-input);
+      padding: 7px 12px 7px 8px;
+      transition: all 0.28s var(--transition-fluid);
+    }
+
+    .field-row:focus-within {
+      background: var(--surface-input-focus);
+      border-color: var(--accent-2);
+      box-shadow: 0 8px 22px -10px rgba(139, 92, 246, 0.38), 0 0 0 3px rgba(168, 85, 247, 0.14);
+      transform: translateY(-1px);
+    }
+
+    /* Hiệu ứng lóe sáng nhẹ khi tự tách username từ link dán vào */
+    .field-row.parsed-flash {
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-fb { background: linear-gradient(135deg, #1877f2, #0d5bd9); }
+    .brand-ig { background: linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af); }
+    .brand-zl { background: linear-gradient(135deg, #0068ff, #0091ff); }
+    .brand-tg { background: linear-gradient(135deg, #2aabee, #229ed9); }
+    .brand-tt { background: linear-gradient(135deg, #111827, #27272a); box-shadow: 0 6px 14px -4px rgba(238, 29, 82, 0.35); }
+
+    .field-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .field-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      line-height: 1.1;
+      margin-bottom: 2px;
+    }
+
+    .field-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      padding: 0;
+      outline: none;
+    }
+
+    .field-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.75;
+      font-weight: 400;
+    }
+
+    /* ==========================================================================
+       CÔNG TẮC & NÚT HÀNH ĐỘNG (CHUYỂN ĐỘNG MƯỢT + RIPPLE)
+       ========================================================================== */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      margin-bottom: 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .toggle {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 999px;
+      transition: background 0.3s ease;
+    }
+
+    .toggle-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      transition: transform 0.32s var(--transition-fluid);
+    }
+
+    .toggle input:checked + .toggle-track {
+      background: var(--grad-btn);
+    }
+
+    .toggle input:checked + .toggle-track::after {
+      transform: translateX(20px);
+    }
+
+    .btn {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-btn);
+      padding: 15px 20px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      text-decoration: none;
+      transition: transform 0.25s var(--transition-fluid), box-shadow 0.3s var(--transition-fluid), filter 0.25s ease;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: translateY(2px) scale(0.975);
+    }
+
+    /* Hiệu ứng vệt sáng quét qua nút khi hover */
+    .btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 70%;
+      height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transition: left 0.65s var(--transition-fluid);
+      pointer-events: none;
+    }
+
+    .btn:hover::after {
+      left: 140%;
+    }
+
+    .btn-primary {
+      background: var(--grad-btn);
+      color: #ffffff;
+      box-shadow: 0 12px 28px -8px rgba(124, 58, 237, 0.58);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px -8px rgba(124, 58, 237, 0.72);
+    }
+
+    .btn-secondary {
+      background: var(--surface-input);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-subtle);
+      box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.14);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-input-focus);
+      transform: translateY(-2px);
+    }
+
+    /* Sóng lan tỏa (ripple) khi bấm */
+    .ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.42);
+      transform: scale(0);
+      animation: rippleAnim 0.6s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: scale(3.5);
+        opacity: 0;
+      }
+    }
+
+    /* ==========================================================================
+       KHU VỰC HIỂN THỊ MÃ QR
+       ========================================================================== */
+    .qr-section {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px dashed var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: panelFade 0.5s var(--transition-fluid) both;
+    }
+
+    .qr-section[hidden] {
+      display: none !important;
+    }
+
+    .qr-frame {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 24px;
+      box-shadow: 0 16px 38px -10px rgba(15, 23, 42, 0.26), 0 0 0 1px rgba(15, 23, 42, 0.05);
+      margin-bottom: 12px;
+      transition: transform 0.4s var(--transition-fluid);
+    }
+
+    .qr-frame:hover {
+      transform: scale(1.025) translateY(-2px);
+    }
+
+    #qrCanvas {
+      display: block;
+      width: 240px;
+      height: 240px;
+      max-width: 100%;
+      image-rendering: pixelated;
+      border-radius: 10px;
+    }
+
+    .qr-status {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      text-align: center;
+      line-height: 1.4;
+      width: 100%;
+    }
+
+    .qr-status.ok {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .qr-status.warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .qr-status.error {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .qr-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .qr-actions .btn {
+      padding: 13px 12px;
+      font-size: 0.9rem;
+    }
+
+    .inline-notice {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: center;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .inline-notice[hidden] {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       CHẾ ĐỘ XEM HỒ SƠ (VIEW MODE) - NÚT MẠNG XÃ HỘI LỚN BO TRÒN
+       ========================================================================== */
+    .social-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .social-btn {
+      min-height: 58px;
+      padding: 13px 18px;
+      border-radius: 20px;
+      color: #ffffff;
+      justify-content: flex-start;
+      gap: 14px;
+      box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      animation: btnStagger 0.48s var(--transition-fluid) backwards;
+    }
+
+    .social-btn:hover {
+      transform: translateY(-2.5px) scale(1.015);
+      filter: brightness(1.06);
+    }
+
+    .social-btn-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .social-btn-text {
+      flex: 1;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .social-btn-name {
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .social-btn-handle {
+      font-size: 0.78rem;
+      font-weight: 500;
+      opacity: 0.88;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .social-btn-arrow {
+      opacity: 0.85;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+
+    .social-btn:hover .social-btn-arrow {
+      transform: translateX(3px);
+    }
+
+    .social-btn.fb { background: linear-gradient(135deg, #1877f2 0%, #0b57d0 100%); }
+    .social-btn.ig { background: linear-gradient(135deg, #f58529 0%, #dd2a7b 52%, #8134af 100%); }
+    .social-btn.zl { background: linear-gradient(135deg, #0068ff 0%, #008cff 100%); }
+    .social-btn.tg { background: linear-gradient(135deg, #2aabee 0%, #1d87c5 100%); }
+    .social-btn.tt { background: linear-gradient(135deg, #17171b 0%, #2b192e 55%, #fe2c55 150%); }
+
+    @keyframes btnStagger {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Nút quay lại chỉ hiện khi người dùng bấm "Xem thử trang hồ sơ" từ trình chỉnh sửa */
+    .preview-back-btn {
+      margin-top: 18px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+    }
+
+    .empty-view-msg {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      padding: 10px 0;
+    }
+
+    /* Responsive cho màn hình nhỏ từ 360px */
+    @media (max-width: 390px) {
+      .card { padding: 22px 15px 20px; border-radius: 26px; }
+      .avatar-ring { width: 98px; height: 98px; }
+      .qr-actions { grid-template-columns: 1fr; }
+      #qrCanvas { width: 215px; height: 215px; }
+    }
+
+    /* Tôn trọng thiết lập giảm chuyển động của hệ điều hành */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Nền aurora mềm chuyển động chậm -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+  </div>
+
+  <main class="stage">
+    <section class="card" id="mainCard">
+
+      <!-- ================================================================
+           CHẾ ĐỘ 1: CHỈNH SỬA & TẠO MÃ QR
+           ================================================================ -->
+      <div id="editPanel" class="mode-panel">
+        <div class="avatar-wrap">
+          <div class="avatar-ring clickable" id="avatarPickerTrigger" role="button" tabindex="0" aria-label="Chọn ảnh đại diện từ thiết bị">
+            <div class="avatar-inner">
+              <img id="editAvatarImg" class="avatar-img" alt="Ảnh đại diện" hidden />
+              <span id="editAvatarInitials" class="avatar-initials">?</span>
+            </div>
+            <span class="avatar-badge" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+            </span>
+          </div>
+          <input type="file" id="avatarFileInput" accept="image/*" hidden />
+          <div class="avatar-hint">
+            <span>Bấm vào ảnh để tải từ máy</span>
+            <button type="button" id="clearAvatarBtn" class="btn-clear-avatar" hidden>Xóa ảnh</button>
+          </div>
+        </div>
+
+        <div class="name-input-wrap">
+          <input
+            type="text"
+            id="nameInput"
+            class="name-input"
+            placeholder="Nhập tên của bạn..."
+            maxlength="60"
+            autocomplete="name"
+          />
+        </div>
+
+        <div class="fields-list">
+          <!-- Facebook -->
+          <label class="field-row" for="fbInput">
+            <span class="brand-badge brand-fb" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.1H7.7v3h2.5V21h3.3z"/>
+              </svg>
+            </span>
+            <span class="field-body">
+              <span class="field-label">Facebook</span>
+              <input type="text" id="fbInput" class="field-input" data-platform="fb" placeholder="username hoặc dán link Facebook" autocomplete="off" />
+            </span>
+          </label>
+
+          <!-- Instagram -->
+          <label class="field-row" for="igInput">
+            <span class="brand-badge brand-ig" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+            </span>
+            <span class="field-body">
+              <span class="field-label">Instagram</span>
+              <input type="text" id="igInput" class="field-input" data-platform="ig" placeholder="username hoặc dán link Instagram" autocomplete="off" />
+            </span>
+          </label>
+
+          <!-- Zalo -->
+          <label class="field-row" for="zlInput">
+            <span class="brand-badge brand-zl" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M12 3C6.8 3 2.5 6.6 2.5 11.1c0 2.5 1.3 4.8 3.4 6.3-.2 1.3-.7 2.5-1.2 3.3-.2.3.1.7.5.6 1.5-.3 3.2-1 4.2-1.6.8.2 1.7.3 2.6.3 5.2 0 9.5-3.6 9.5-8.1S17.2 3 12 3z" fill="currentColor"/>
+                <text x="12" y="13.8" text-anchor="middle" font-size="6.4" font-weight="800" font-family="sans-serif" fill="#0068ff">Zalo</text>
+              </svg>
+            </span>
+            <span class="field-body">
+              <span class="field-label">Zalo</span>
+              <input type="text" id="zlInput" class="field-input" data-platform="zl" placeholder="số điện thoại hoặc link zalo.me" inputmode="tel" autocomplete="off" />
+            </span>
+          </label>
+
+          <!-- Telegram -->
+          <label class="field-row" for="tgInput">
+            <span class="brand-badge brand-tg" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21.5 4.2c.3-.9-.6-1.7-1.5-1.3L3.2 9.6c-1 .4-.9 1.8.1 2.1l4.3 1.4 1.7 5.2c.3.9 1.5 1.1 2.1.4l2.4-2.6 4.4 3.2c.8.6 1.9.1 2.1-.8l1.2-13.9zm-4.1 3.7l-7.6 6.8-.3 3.1-1.2-3.8 9.1-6.1z"/>
+              </svg>
+            </span>
+            <span class="field-body">
+              <span class="field-label">Telegram</span>
+              <input type="text" id="tgInput" class="field-input" data-platform="tg" placeholder="username hoặc dán link t.me" autocomplete="off" />
+            </span>
+          </label>
+
+          <!-- TikTok -->
+          <label class="field-row" for="ttInput">
+            <span class="brand-badge brand-tt" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19.6 7.8a5.4 5.4 0 0 1-3.9-1.7 5.3 5.3 0 0 1-1.4-3.6h-3.4v12.8a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9a6.4 6.4 0 0 0-.9-.1 6.3 6.3 0 1 0 6.3 6.3V8.9a8.7 8.7 0 0 0 5.3 1.8V7.8z"/>
+              </svg>
+            </span>
+            <span class="field-body">
+              <span class="field-label">TikTok</span>
+              <input type="text" id="ttInput" class="field-input" data-platform="tt" placeholder="username hoặc dán link TikTok" autocomplete="off" />
+            </span>
+          </label>
+        </div>
+
+        <label class="switch-row" for="omitAvatarToggle">
+          <span class="switch-label">Không đưa avatar vào QR (giúp QR thưa &amp; dễ quét hơn)</span>
+          <span class="toggle">
+            <input type="checkbox" id="omitAvatarToggle" />
+            <span class="toggle-track"></span>
+          </span>
+        </label>
+
+        <button type="button" id="generateQrBtn" class="btn btn-primary ripple-target">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <path d="M14 14h3v3h-3z"></path>
+            <path d="M17 17h4v4h-4z"></path>
+            <path d="M14 20h1"></path>
+          </svg>
+          <span>Tạo mã QR</span>
+        </button>
+
+        <div id="editNotice" class="inline-notice" hidden></div>
+
+        <!-- Khu vực hiển thị QR sau khi bấm Tạo mã QR -->
+        <div id="qrSection" class="qr-section" hidden>
+          <div class="qr-frame">
+            <canvas id="qrCanvas" width="280" height="280"></canvas>
+          </div>
+          <div id="qrStatus" class="qr-status ok"></div>
+          <div class="qr-actions">
+            <button type="button" id="downloadQrBtn" class="btn btn-secondary ripple-target">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Tải ảnh QR</span>
+            </button>
+            <button type="button" id="previewBtn" class="btn btn-primary ripple-target">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <span>Xem thử trang hồ sơ</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           CHẾ ĐỘ 2: XEM HỒ SƠ (KHI MỞ LINK CÓ DỮ LIỆU SAU DẤU #)
+           ================================================================ -->
+      <div id="viewPanel" class="mode-panel" hidden>
+        <div class="avatar-wrap">
+          <div class="avatar-ring">
+            <div class="avatar-inner">
+              <img id="viewAvatarImg" class="avatar-img" alt="Ảnh đại diện" hidden />
+              <span id="viewAvatarInitials" class="avatar-initials">?</span>
+            </div>
+          </div>
+        </div>
+
+        <h1 id="viewName" class="profile-name"></h1>
+
+        <div id="socialButtons" class="social-list"></div>
+
+        <button type="button" id="backToEditBtn" class="btn btn-secondary preview-back-btn ripple-target" hidden>
+          <span>← Quay lại chỉnh sửa</span>
+        </button>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         Cấu hình nền tảng mạng xã hội (URL đích, nhãn và icon SVG inline)
+         ---------------------------------------------------------------------- */
+      const PLATFORMS = [
+        {
+          key: "fb",
+          name: "Facebook",
+          buildUrl: (u) => `https://facebook.com/${encodePathKeepQuery(u)}`,
+          formatHandle: (u) => u.startsWith("profile.php") ? "Trang cá nhân" : `@${u}`,
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.1H7.7v3h2.5V21h3.3z"/></svg>`
+        },
+        {
+          key: "ig",
+          name: "Instagram",
+          buildUrl: (u) => `https://instagram.com/${encodeURIComponent(u)}`,
+          formatHandle: (u) => `@${u}`,
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>`
+        },
+        {
+          key: "zl",
+          name: "Zalo",
+          buildUrl: (u) => `https://zalo.me/${encodeURIComponent(u)}`,
+          formatHandle: (u) => u,
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3C6.8 3 2.5 6.6 2.5 11.1c0 2.5 1.3 4.8 3.4 6.3-.2 1.3-.7 2.5-1.2 3.3-.2.3.1.7.5.6 1.5-.3 3.2-1 4.2-1.6.8.2 1.7.3 2.6.3 5.2 0 9.5-3.6 9.5-8.1S17.2 3 12 3z" fill="currentColor"/><text x="12" y="13.8" text-anchor="middle" font-size="6.4" font-weight="800" font-family="sans-serif" fill="#0068ff">Zalo</text></svg>`
+        },
+        {
+          key: "tg",
+          name: "Telegram",
+          buildUrl: (u) => `https://t.me/${encodeURIComponent(u)}`,
+          formatHandle: (u) => `@${u}`,
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 4.2c.3-.9-.6-1.7-1.5-1.3L3.2 9.6c-1 .4-.9 1.8.1 2.1l4.3 1.4 1.7 5.2c.3.9 1.5 1.1 2.1.4l2.4-2.6 4.4 3.2c.8.6 1.9.1 2.1-.8l1.2-13.9zm-4.1 3.7l-7.6 6.8-.3 3.1-1.2-3.8 9.1-6.1z"/></svg>`
+        },
+        {
+          key: "tt",
+          name: "TikTok",
+          buildUrl: (u) => `https://tiktok.com/@${encodeURIComponent(u)}`,
+          formatHandle: (u) => `@${u}`,
+          icon: `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M19.6 7.8a5.4 5.4 0 0 1-3.9-1.7 5.3 5.3 0 0 1-1.4-3.6h-3.4v12.8a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9a6.4 6.4 0 0 0-.9-.1 6.3 6.3 0 1 0 6.3 6.3V8.9a8.7 8.7 0 0 0 5.3 1.8V7.8z"/></svg>`
+        }
+      ];
+
+      // Ngưỡng độ dài URL tối ưu để camera điện thoại phổ thông quét nhanh
+      const QR_WARN_URL_LENGTH = 900;
+      const QR_MAX_BYTES_M = 2331; // Giới hạn lý thuyết QR Version 40 mức M (Byte mode)
+
+      /* Tham chiếu DOM */
+      const mainCard = document.getElementById("mainCard");
+      const editPanel = document.getElementById("editPanel");
+      const viewPanel = document.getElementById("viewPanel");
+
+      const avatarPickerTrigger = document.getElementById("avatarPickerTrigger");
+      const avatarFileInput = document.getElementById("avatarFileInput");
+      const editAvatarImg = document.getElementById("editAvatarImg");
+      const editAvatarInitials = document.getElementById("editAvatarInitials");
+      const clearAvatarBtn = document.getElementById("clearAvatarBtn");
+
+      const nameInput = document.getElementById("nameInput");
+      const socialInputs = Array.from(document.querySelectorAll(".field-input[data-platform]"));
+      const omitAvatarToggle = document.getElementById("omitAvatarToggle");
+      const generateQrBtn = document.getElementById("generateQrBtn");
+      const editNotice = document.getElementById("editNotice");
+
+      const qrSection = document.getElementById("qrSection");
+      const qrCanvas = document.getElementById("qrCanvas");
+      const qrStatus = document.getElementById("qrStatus");
+      const downloadQrBtn = document.getElementById("downloadQrBtn");
+      const previewBtn = document.getElementById("previewBtn");
+
+      const viewAvatarImg = document.getElementById("viewAvatarImg");
+      const viewAvatarInitials = document.getElementById("viewAvatarInitials");
+      const viewName = document.getElementById("viewName");
+      const socialButtons = document.getElementById("socialButtons");
+      const backToEditBtn = document.getElementById("backToEditBtn");
+
+      /* Trạng thái trong bộ nhớ (không dùng localStorage) */
+      let avatarDataUrl = "";
+      let latestShareUrl = "";
+      let qrHasRendered = false;
+      let openedFromPreview = false;
+
+      /* ----------------------------------------------------------------------
+         Mã hóa / giải mã base64url hỗ trợ đầy đủ tiếng Việt UTF-8
+         ---------------------------------------------------------------------- */
+      function toBase64Url(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      function fromBase64Url(b64) {
+        let s = b64.replace(/-/g, "+").replace(/_/g, "/");
+        while (s.length % 4) s += "=";
+        const bin = atob(s);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      /* ----------------------------------------------------------------------
+         Tiện ích xử lý tên, chữ viết tắt và tách username từ link dán vào
+         ---------------------------------------------------------------------- */
+      function getInitials(name) {
+        const clean = (name || "").trim();
+        if (!clean) return "?";
+        const parts = clean.split(/\s+/).filter(Boolean);
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+
+      function encodePathKeepQuery(val) {
+        const [pathPart, queryPart] = val.split("?");
+        const encodedPath = pathPart.split("/").map(encodeURIComponent).join("/");
+        return queryPart ? `${encodedPath}?${queryPart}` : encodedPath;
+      }
+
+      function extractUsername(platform, rawValue) {
+        let v = (rawValue || "").trim();
+        if (!v) return "";
+
+        // Nếu người dùng dán link không có http(s):// (ví dụ: facebook.com/abc)
+        const looksLikeDomain = /^(?:[a-z0-9-]+\.)*(facebook\.com|fb\.com|fb\.me|instagram\.com|zalo\.me|t\.me|telegram\.me|tiktok\.com)\//i.test(v);
+        if (looksLikeDomain && !/^https?:\/\//i.test(v)) {
+          v = "https://" + v;
+        }
+
+        if (/^https?:\/\//i.test(v)) {
+          try {
+            const url = new URL(v);
+            const path = url.pathname.replace(/^\/+|\/+$/g, "");
+
+            if (platform === "fb") {
+              // Giữ profile.php?id=... nếu là link Facebook dạng ID số
+              if (path === "profile.php" && url.searchParams.has("id")) {
+                return `profile.php?id=${url.searchParams.get("id")}`;
+              }
+              return path.replace(/^@/, "");
+            }
+
+            if (platform === "tt") {
+              const firstSegment = path.split("/")[0] || "";
+              return firstSegment.replace(/^@/, "");
+            }
+
+            if (platform === "ig" || platform === "tg" || platform === "zl") {
+              const firstSegment = path.split("/")[0] || "";
+              return firstSegment.replace(/^@/, "");
+            }
+          } catch (_) {
+            // URL không hợp lệ thì xử lý theo chuỗi thường bên dưới
+          }
+        }
+
+        // Xử lý chuỗi thuần
+        v = v.replace(/^@+/, "").replace(/\/+$/, "");
+        if (platform === "zl") {
+          // Bỏ khoảng trắng, dấu chấm, gạch ngang trong số điện thoại Zalo
+          v = v.replace(/[\s.-]+/g, "");
+        }
+        return v;
+      }
+
+      /* ----------------------------------------------------------------------
+         Thu nhỏ avatar về 96x96 px (crop vuông chính giữa) & nén WebP/JPEG nhẹ
+         ---------------------------------------------------------------------- */
+      function compressAvatarFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("Không đọc được file ảnh."));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("Định dạng ảnh không được hỗ trợ."));
+            img.onload = () => {
+              const size = 96;
+              const canvas = document.createElement("canvas");
+              canvas.width = size;
+              canvas.height = size;
+              const ctx = canvas.getContext("2d");
+
+              // Crop vuông từ tâm ảnh gốc để không bị méo tỉ lệ
+              const side = Math.min(img.width, img.height);
+              const sx = (img.width - side) / 2;
+              const sy = (img.height - side) / 2;
+              ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+
+              // Chọn định dạng nhẹ hơn giữa WebP và JPEG ở chất lượng thấp
+              const qualities = [0.46, 0.34, 0.24];
+              let best = "";
+              for (const q of qualities) {
+                const webp = canvas.toDataURL("image/webp", q);
+                const jpeg = canvas.toDataURL("image/jpeg", q);
+                const candidate = webp.startsWith("data:image/webp") && webp.length < jpeg.length ? webp : jpeg;
+                best = candidate;
+                if (candidate.length <= 1350) break;
+              }
+              resolve(best);
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         Thu thập dữ liệu & tạo URL chứa hash base64url
+         ---------------------------------------------------------------------- */
+      function collectFormData(includeAvatar = true) {
+        const data = {};
+        const name = nameInput.value.trim();
+        if (name) data.n = name;
+
+        if (includeAvatar && avatarDataUrl && !omitAvatarToggle.checked) {
+          data.a = avatarDataUrl;
+        }
+
+        for (const input of socialInputs) {
+          const key = input.dataset.platform;
+          const cleaned = extractUsername(key, input.value);
+          if (cleaned) data[key] = cleaned;
+        }
+        return data;
+      }
+
+      function buildShareUrl(data) {
+        const baseUrl = location.href.split("#")[0];
+        const json = JSON.stringify(data);
+        const encoded = toBase64Url(json);
+        return `${baseUrl}#${encoded}`;
+      }
+
+      /* ----------------------------------------------------------------------
+         Vẽ mã QR lên canvas (mức sửa lỗi M, nền trắng + quiet zone 4 ô)
+         ---------------------------------------------------------------------- */
+      function renderQrToCanvas(url) {
+        if (typeof window.qrcode !== "function") {
+          throw new Error("Không tải được thư viện tạo mã QR. Vui lòng kiểm tra kết nối mạng và tải lại trang.");
+        }
+
+        if (url.length > QR_MAX_BYTES_M) {
+          throw new Error(`Dữ liệu dài (${url.length} ký tự), vượt quá sức chứa mã QR mức M. Hãy bật "Không đưa avatar vào QR".`);
+        }
+
+        const qr = window.qrcode(0, "M");
+        qr.addData(url, "Byte");
+        qr.make();
+
+        const moduleCount = qr.getModuleCount();
+        const quietZone = 4; // Viền trắng chuẩn giúp camera bắt nét nhanh
+        const totalModules = moduleCount + quietZone * 2;
+
+        // Chọn kích thước pixel nguyên cho mỗi ô để QR sắc nét tuyệt đối
+        const targetSize = 560;
+        const cellSize = Math.max(4, Math.floor(targetSize / totalModules));
+        const canvasSize = totalModules * cellSize;
+
+        qrCanvas.width = canvasSize;
+        qrCanvas.height = canvasSize;
+
+        const ctx = qrCanvas.getContext("2d");
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvasSize, canvasSize);
+
+        ctx.fillStyle = "#000000";
+        for (let row = 0; row < moduleCount; row++) {
+          for (let col = 0; col < moduleCount; col++) {
+            if (qr.isDark(row, col)) {
+              ctx.fillRect(
+                (col + quietZone) * cellSize,
+                (row + quietZone) * cellSize,
+                cellSize,
+                cellSize
+              );
+            }
+          }
+        }
+
+        return moduleCount;
+      }
+
+      function generateAndShowQr() {
+        editNotice.hidden = true;
+
+        // Chuẩn hóa lại các ô nhập trước khi đóng gói
+        for (const input of socialInputs) {
+          const cleaned = extractUsername(input.dataset.platform, input.value);
+          if (cleaned !== input.value.trim()) input.value = cleaned;
+        }
+
+        const data = collectFormData(true);
+        const hasAnySocial = PLATFORMS.some((p) => Boolean(data[p.key]));
+        if (!data.n && !hasAnySocial) {
+          editNotice.textContent = "Vui lòng nhập ít nhất tên hoặc một tài khoản mạng xã hội.";
+          editNotice.hidden = false;
+          return;
+        }
+
+        const url = buildShareUrl(data);
+        latestShareUrl = url;
+
+        try {
+          const modules = renderQrToCanvas(url);
+          qrHasRendered = true;
+          qrSection.hidden = false;
+
+          if (url.length > QR_WARN_URL_LENGTH) {
+            qrStatus.className = "qr-status warn";
+            qrStatus.textContent = `Cảnh báo: Dữ liệu khá dài (${url.length} ký tự, ${modules}×${modules} ô) có thể khiến một số camera khó quét. Hãy bật "Không đưa avatar vào QR" ở trên để mã thưa và quét nhạy hơn.`;
+          } else {
+            qrStatus.className = "qr-status ok";
+            qrStatus.textContent = `Mã QR sắc nét, dễ quét (${url.length} ký tự • ${modules}×${modules} ô).`;
+          }
+
+          qrSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } catch (err) {
+          qrHasRendered = false;
+          qrSection.hidden = false;
+          qrStatus.className = "qr-status error";
+          qrStatus.textContent = err.message || "Không thể tạo mã QR từ dữ liệu hiện tại.";
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         Cập nhật avatar hiển thị trong chế độ chỉnh sửa
+         ---------------------------------------------------------------------- */
+      function syncEditAvatarPreview() {
+        editAvatarInitials.textContent = getInitials(nameInput.value);
+        const showImg = Boolean(avatarDataUrl) && !omitAvatarToggle.checked;
+
+        if (showImg) {
+          editAvatarImg.src = avatarDataUrl;
+          editAvatarImg.hidden = false;
+          editAvatarInitials.hidden = true;
+        } else {
+          editAvatarImg.hidden = true;
+          editAvatarInitials.hidden = false;
+        }
+        clearAvatarBtn.hidden = !avatarDataUrl;
+      }
+
+      /* ----------------------------------------------------------------------
+         Chuyển đổi mượt 3D giữa Chế độ Chỉnh sửa & Chế độ Xem
+         ---------------------------------------------------------------------- */
+      function animateCardSwitch(callback) {
+        mainCard.classList.add("is-switching");
+        setTimeout(() => {
+          callback();
+          mainCard.classList.remove("is-switching");
+        }, 210);
+      }
+
+      function renderViewMode(data) {
+        editPanel.hidden = true;
+        viewPanel.hidden = false;
+
+        const displayName = data.n || "Hồ sơ cá nhân";
+        viewName.textContent = displayName;
+        viewAvatarInitials.textContent = getInitials(displayName);
+        document.title = data.n ? `${data.n} — Danh Thiếp QR` : "Danh Thiếp QR Cá Nhân";
+
+        if (data.a && /^data:image\/(webp|jpeg|png);base64,/.test(data.a)) {
+          viewAvatarImg.src = data.a;
+          viewAvatarImg.hidden = false;
+          viewAvatarInitials.hidden = true;
+        } else {
+          viewAvatarImg.hidden = true;
+          viewAvatarInitials.hidden = false;
+        }
+
+        // Tạo các nút mạng xã hội đã điền (mục trống bị ẩn)
+        socialButtons.innerHTML = "";
+        let count = 0;
+
+        PLATFORMS.forEach((p) => {
+          const val = typeof data[p.key] === "string" ? data[p.key].trim() : "";
+          if (!val) return;
+
+          const link = document.createElement("a");
+          link.className = `btn social-btn ${p.key} ripple-target`;
+          link.href = p.buildUrl(val);
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.style.animationDelay = `${count * 70}ms`;
+
+          const iconWrap = document.createElement("span");
+          iconWrap.className = "social-btn-icon";
+          iconWrap.innerHTML = p.icon;
+
+          const textWrap = document.createElement("span");
+          textWrap.className = "social-btn-text";
+
+          const titleSpan = document.createElement("span");
+          titleSpan.className = "social-btn-name";
+          titleSpan.textContent = p.name;
+
+          const handleSpan = document.createElement("span");
+          handleSpan.className = "social-btn-handle";
+          handleSpan.textContent = p.formatHandle(val);
+
+          const arrowSpan = document.createElement("span");
+          arrowSpan.className = "social-btn-arrow";
+          arrowSpan.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>`;
+
+          textWrap.append(titleSpan, handleSpan);
+          link.append(iconWrap, textWrap, arrowSpan);
+          socialButtons.appendChild(link);
+          count++;
+        });
+
+        if (count === 0) {
+          const emptyMsg = document.createElement("p");
+          emptyMsg.className = "empty-view-msg";
+          emptyMsg.textContent = "Chưa có liên kết mạng xã hội nào.";
+          socialButtons.appendChild(emptyMsg);
+        }
+
+        backToEditBtn.hidden = !openedFromPreview;
+      }
+
+      function renderEditMode() {
+        viewPanel.hidden = true;
+        editPanel.hidden = false;
+        document.title = "Danh Thiếp QR Cá Nhân";
+        syncEditAvatarPreview();
+      }
+
+      function parseHashData() {
+        const hash = location.hash;
+        if (!hash || hash.length <= 1) return null;
+        try {
+          const json = fromBase64Url(hash.slice(1));
+          const parsed = JSON.parse(json);
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+            return parsed;
+          }
+        } catch (_) {
+          return null;
+        }
+        return null;
+      }
+
+      function syncRoute(animate = false) {
+        const data = parseHashData();
+        const apply = () => {
+          if (data) {
+            renderViewMode(data);
+          } else {
+            openedFromPreview = false;
+            renderEditMode();
+          }
+        };
+        if (animate) {
+          animateCardSwitch(apply);
+        } else {
+          apply();
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         Gắn sự kiện tương tác
+         ---------------------------------------------------------------------- */
+      avatarPickerTrigger.addEventListener("click", () => avatarFileInput.click());
+      avatarPickerTrigger.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          avatarFileInput.click();
+        }
+      });
+
+      avatarFileInput.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        editNotice.hidden = true;
+        try {
+          avatarDataUrl = await compressAvatarFile(file);
+          syncEditAvatarPreview();
+          if (qrHasRendered) generateAndShowQr();
+        } catch (err) {
+          editNotice.textContent = err.message || "Không thể xử lý ảnh này.";
+          editNotice.hidden = false;
+        }
+        avatarFileInput.value = "";
+      });
+
+      clearAvatarBtn.addEventListener("click", () => {
+        avatarDataUrl = "";
+        syncEditAvatarPreview();
+        if (qrHasRendered) generateAndShowQr();
+      });
+
+      nameInput.addEventListener("input", () => {
+        if (!avatarDataUrl || omitAvatarToggle.checked) {
+          editAvatarInitials.textContent = getInitials(nameInput.value);
+        }
+      });
+
+      // Tự động tách username ngay khi dán link hoặc rời khỏi ô nhập
+      socialInputs.forEach((input) => {
+        const cleanField = () => {
+          const before = input.value;
+          const cleaned = extractUsername(input.dataset.platform, before);
+          if (cleaned !== before.trim() && before.trim() !== "") {
+            input.value = cleaned;
+            const row = input.closest(".field-row");
+            if (row) {
+              row.classList.add("parsed-flash");
+              setTimeout(() => row.classList.remove("parsed-flash"), 700);
+            }
+          }
+        };
+        input.addEventListener("paste", () => setTimeout(cleanField, 10));
+        input.addEventListener("blur", cleanField);
+      });
+
+      omitAvatarToggle.addEventListener("change", () => {
+        syncEditAvatarPreview();
+        if (qrHasRendered) generateAndShowQr();
+      });
+
+      generateQrBtn.addEventListener("click", generateAndShowQr);
+
+      downloadQrBtn.addEventListener("click", () => {
+        if (!qrHasRendered) return;
+        const link = document.createElement("a");
+        const safeName = (nameInput.value.trim() || "danh-thiep-qr")
+          .toLowerCase()
+          .replace(/[^a-z0-9\u00C0-\u024F\u1E00-\u1EFF]+/gi, "-")
+          .replace(/^-+|-+$/g, "");
+        link.download = `${safeName || "danh-thiep"}-qr.png`;
+        link.href = qrCanvas.toDataURL("image/png");
+        link.click();
+      });
+
+      previewBtn.addEventListener("click", () => {
+        generateAndShowQr();
+        if (!latestShareUrl || editNotice.hidden === false) return;
+        const hashIndex = latestShareUrl.indexOf("#");
+        if (hashIndex !== -1) {
+          openedFromPreview = true;
+          animateCardSwitch(() => {
+            location.hash = latestShareUrl.slice(hashIndex);
+          });
+        }
+      });
+
+      backToEditBtn.addEventListener("click", () => {
+        openedFromPreview = false;
+        animateCardSwitch(() => {
+          history.pushState("", document.title, location.pathname + location.search);
+          syncRoute(false);
+        });
+      });
+
+      /* Hiệu ứng sóng ripple khi chạm/click vào mọi nút bấm */
+      document.addEventListener("pointerdown", (e) => {
+        const target = e.target.closest(".ripple-target");
+        if (!target) return;
+        const rect = target.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const wave = document.createElement("span");
+        wave.className = "ripple-wave";
+        wave.style.width = `${size}px`;
+        wave.style.height = `${size}px`;
+        wave.style.left = `${e.clientX - rect.left - size / 2}px`;
+        wave.style.top = `${e.clientY - rect.top - size / 2}px`;
+        target.appendChild(wave);
+        wave.addEventListener("animationend", () => wave.remove());
+      });
+
+      /* Hiệu ứng nghiêng 3D nhẹ theo con trỏ trên màn hình có chuột */
+      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        mainCard.addEventListener("mousemove", (e) => {
+          if (mainCard.classList.contains("is-switching")) return;
+          const rect = mainCard.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          mainCard.style.transform = `rotateY(${x * 5}deg) rotateX(${-y * 5}deg)`;
+        });
+        mainCard.addEventListener("mouseleave", () => {
+          mainCard.style.transform = "";
+        });
+      }
+
+      window.addEventListener("hashchange", () => syncRoute(true));
+      syncRoute(false);
+    })();
+  </script>
+</body>
+</html>
